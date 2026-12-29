@@ -185,7 +185,12 @@ export default function Job({ id, onBack, onPhoto, onTakeAfter, onShootItem, onR
         item={item}
         photos={photos.filter((p) => p.itemId === item?.id)}
         onClose={() => setItem(null)}
-        onSave={async (it) => { await data.saveItem({ ...it, updatedAt: Date.now() }); setItem(null); }}
+        onSave={async (it) => {
+          // Up and Down save at once, so the place in the list comes from the saved item, not from when the sheet opened.
+          const saved = (await data.items(id)).find((x) => x.id === it.id);
+          await data.saveItem({ ...it, position: saved?.position ?? it.position, updatedAt: Date.now() });
+          setItem(null);
+        }}
         onDelete={async (it) => { await data.deleteItem(it.id); setItem(null); }}
         onMove={async (it, dir) => { for (const m of moveItem(items, it.id, dir, Date.now())) await data.saveItem(m); }}
         onPhoto={(pid) => { setItem(null); onPhoto(pid); }}

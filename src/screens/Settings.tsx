@@ -86,7 +86,16 @@ export default function Settings({ onBack, onStamp, onReplayOnboarding }: { onBa
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
-      <Header theme={theme} title="Settings" onBack={onBack} glyph="camera" />
+      <Header
+        theme={theme}
+        title="Settings"
+        onBack={() => {
+          // The page goes away before the box can report that typing ended, so a name still being typed is saved first.
+          if (company.trim() !== data.company) data.saveCompany(company);
+          onBack();
+        }}
+        glyph="camera"
+      />
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View>
           <FieldLabel theme={theme}>Your company</FieldLabel>

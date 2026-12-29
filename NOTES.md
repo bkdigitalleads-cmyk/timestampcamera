@@ -2,6 +2,16 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why, and how it was checked.
 
+- 2026-12-29: 1.0.1 build 6 (from 1.0.0 build 5; branch claude/keyboard-back-saves-and-trial-wait, pull request, NOT merged). Fixes from the simulator sweep of Dec 27, applied as its two saved patches, unchanged.
+  - The keyboard no longer covers what is typed: `automaticallyAdjustKeyboardInsets` on the scroll views of src/screens/PhotoView.tsx and src/screens/StampEditor.tsx, and multiline boxes in src/ui/Site.tsx no longer scroll inside themselves, so the page scrolls instead.
+  - Going back saves what is still being typed: a photo caption (PhotoView.tsx) and the company name (src/screens/Settings.tsx). Before, the page went away before the box reported that typing ended, and the text was lost.
+  - Punch list: saving an item keeps the place Up and Down gave it (src/screens/Job.tsx reads the saved position before writing).
+  - Time limit of 5 seconds on the App Store's answer about a free trial (src/trial.ts `withTrialWait`, used by src/screens/Intro.tsx and src/screens/Paywall.tsx), as in the other apps.
+  - Numbers: app.json, package.json, package-lock.json, tests/store.test.mjs. New tests/wiring.test.mjs reads the screens as text and checks each change is in place.
+  - Nothing in the camera, the shutter, the stamp, the location code or src/purchases.ts was touched.
+  - This build is to be made on Brian's Mac, not in Expo's cloud. When the pull request is merged after that, the merge commit message must carry `[eas skip]`, or the EAS workflow builds number 6 a second time and the upload fails.
+  - Noticed, not changed (same sweep): long notes are cut off in the report without saying so.
+  - Checked: npx tsc --noEmit and npm test pass.
 - 2026-11-25: 1.0.0 build 5, from Brian's test of build 4 (branch claude/build5-mode-banner).
   - Build 4 on his phone: copies land in Photos (plain and punch list photos, with the company name and logo on the stamp), no crash, the punch list is reachable.
   - Finding: after Photo on a punch list item ("Fix floorboard") the camera stayed in that mode with the banner "Photo for: Fix floorboard" and a bare X. The job bar showed "Job: Job 2" with no chevron and did nothing when tapped, and nothing said the X ends the mode. The After for a Before locked the job bar the same way.
