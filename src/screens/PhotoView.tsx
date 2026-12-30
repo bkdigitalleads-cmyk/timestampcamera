@@ -90,6 +90,12 @@ function PhotoPage({ id, onBack, onTakeAfter, onPhoto, position }: Nav & { id: s
     if (caption.trim() !== p.caption) await data.savePhoto({ ...p, caption: caption.trim() });
   };
 
+  // The page goes away before the box can report that typing ended, so a caption still being typed is saved first.
+  const goBack = () => {
+    saveCaption();
+    onBack();
+  };
+
   const markBefore = async () => {
     if (p.role !== 'before' && !featureAllowed(app.isPro, 'pairs')) return app.askPro('pairs');
     await data.setRole(p.id, p.role === 'before' ? null : 'before');
@@ -98,8 +104,8 @@ function PhotoPage({ id, onBack, onTakeAfter, onPhoto, position }: Nav & { id: s
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
-      <Header theme={theme} title={jobLabel({ name: jobName })} sub={`${shortDate(p.takenAt)}${p.stamp?.noTime ? '' : `, ${formatTime(partsOf(p.takenAt), data.stamp.clock, false)}`}${position ? `, ${position}` : ''}`} onBack={onBack} />
-      <ScrollView contentContainerStyle={{ paddingBottom: space.xxl * 2 }} keyboardShouldPersistTaps="handled">
+      <Header theme={theme} title={jobLabel({ name: jobName })} sub={`${shortDate(p.takenAt)}${p.stamp?.noTime ? '' : `, ${formatTime(partsOf(p.takenAt), data.stamp.clock, false)}`}${position ? `, ${position}` : ''}`} onBack={goBack} />
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingBottom: space.xxl * 2 }} keyboardShouldPersistTaps="handled">
         <Image key={stamp} source={{ uri: `${uriOf(original ? p.original : p.file)}?v=${stamp}` }} style={{ width, height: Math.min(h, width * 1.5), backgroundColor: '#000' }} resizeMode="contain" accessibilityLabel={original ? 'The original, without the stamp' : `Photo with stamp: ${p.stamp?.lines.join('. ') ?? ''}`} />
         <View style={styles.body}>
           <View style={styles.tags}>

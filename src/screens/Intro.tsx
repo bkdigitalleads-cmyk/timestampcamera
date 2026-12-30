@@ -5,7 +5,7 @@ import { Camera as ExpoCamera } from 'expo-camera';
 import * as Location from 'expo-location';
 import { useTheme, radius, space, type, Theme } from '../theme';
 import { getOffering } from '../purchases';
-import { getTrialEligibleIds, trialLabel } from '../trial';
+import { getTrialEligibleIds, trialLabel, withTrialWait } from '../trial';
 import { requestReminderPermission } from '../reminder';
 import { trialLength } from '../offer';
 import { useData } from '../data';
@@ -57,7 +57,7 @@ async function loadTrialOffer(): Promise<TrialOffer | null> {
 /** Starts the eligibility check early; it is ready long before the trial screen. */
 function trialOffer(): Promise<TrialOffer | null> {
   if (!offerPromise) offerPromise = loadTrialOffer().catch(() => null);
-  return offerPromise;
+  return withTrialWait(offerPromise, null);
 }
 
 export default function Intro({ onDone }: { onDone: () => void }) {

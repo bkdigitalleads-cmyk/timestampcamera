@@ -202,7 +202,7 @@ export function InputLine({ theme, label, first = false, multiline, ...rest }: T
   return (
     <View style={[styles.inputLine, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.rule }, multiline && { alignItems: 'flex-start' }]}>
       <Text style={[type.body, styles.inputLabel, { color: theme.inkSoft }, multiline && { paddingTop: space.m }]}>{label}</Text>
-      <TextInput placeholderTextColor={theme.inkFaint} selectionColor={theme.ink} accessibilityLabel={label} multiline={multiline} {...rest} style={[type.body, styles.inputField, { color: theme.ink }, multiline && { minHeight: 88, textAlignVertical: 'top', paddingTop: space.m }]} />
+      <TextInput placeholderTextColor={theme.inkFaint} selectionColor={theme.ink} accessibilityLabel={label} multiline={multiline} scrollEnabled={multiline ? false : undefined} {...rest} style={[type.body, styles.inputField, { color: theme.ink }, multiline && { minHeight: 88, textAlignVertical: 'top', paddingTop: space.m }]} />
     </View>
   );
 }

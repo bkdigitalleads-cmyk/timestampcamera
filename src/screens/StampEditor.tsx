@@ -89,7 +89,7 @@ export default function StampEditor({ onBack }: { onBack: () => void }) {
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <Header theme={theme} title="Stamp" onBack={onBack} />
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.scroll}>
         <View style={[styles.preview, { width: w, height: h }]} accessible accessibilityRole="image" accessibilityLabel={`The stamp: ${content.lines.join('. ')}`}>
           <Image source={backdrop} style={StyleSheet.absoluteFill} resizeMode="cover" />
           <StampLayer width={w} height={h} content={content} settings={s} logo={logoImg} map={null} typeface={font} />
