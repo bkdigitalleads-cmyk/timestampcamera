@@ -131,6 +131,43 @@ test('report punch list: every item with its status, done date and photo count; 
   assert.ok(!off.pages.flatMap((p) => p.ops).some((o) => o.k === 'text' && o.text === 'Punch list'));
 });
 
+test('report notes: long job notes and long punch list notes print whole, over more pages when they have to', () => {
+  const words = (prefix, n) => Array.from({ length: n }, (_, i) => `${prefix}${i + 1}`).join(' ');
+  const textsOf = (rep) => rep.pages.flatMap((p) => p.ops.filter((o) => o.k === 'text').map((o) => o.text));
+  const has = (rep, prefix, n) => {
+    const all = textsOf(rep).join(' ').split(/\s+/);
+    for (let i = 1; i <= n; i++) assert.ok(all.includes(`${prefix}${i}`), `${prefix}${i} is in the report`);
+  };
+  // About 14 lines of job notes: more than the six the cover used to show.
+  const medium = RL.layoutReport(measure, input({ job: { ...job, notes: words('note', 120) } }));
+  has(medium, 'note', 120);
+  checkInside(medium, 612, 792);
+  // Notes longer than the first page: they run on, and the photos still follow.
+  const long = RL.layoutReport(measure, input({ job: { ...job, notes: words('note', 900) } }));
+  has(long, 'note', 900);
+  assert.ok(long.pages.length > RL.layoutReport(measure, input()).pages.length, 'more pages than with short notes');
+  assert.equal(long.pages.flatMap((p) => p.ops).filter((o) => o.k === 'image' && o.id !== 'logo').length, 6, 'all six photos are still placed');
+  checkInside(long, 612, 792);
+  assert.equal(long.pages[0].ops.filter((o) => o.k === 'text' && o.text === 'Notes').length, 1, 'the Notes label prints once');
+  // Short notes lay out exactly as before this change: the label and the lines share one starting line.
+  const short = RL.layoutReport(measure, input());
+  const label = short.pages[0].ops.find((o) => o.k === 'text' && o.text === 'Notes');
+  const first = short.pages[0].ops.find((o) => o.k === 'text' && o.text.startsWith('Subfloor, tile and trim.'));
+  assert.equal(label.y, first.y);
+  // A punch list note longer than four lines, and one longer than a page.
+  let items = [];
+  items.push(PU.addItem(items, { id: 'i0', jobId: 'j', title: 'Fix door latch', note: words('latch', 90), now: T0 }));
+  items.push(PU.addItem(items, { id: 'i1', jobId: 'j', title: 'Caulk the tub', note: words('caulk', 1200), now: T0 + 1 }));
+  items.push(PU.addItem(items, { id: 'i2', jobId: 'j', title: 'Touch up paint', note: 'One coat', now: T0 + 2 }));
+  const rep = RL.layoutReport(measure, input({ items }));
+  has(rep, 'latch', 90);
+  has(rep, 'caulk', 1200);
+  assert.ok(textsOf(rep).includes('One coat'));
+  assert.ok(textsOf(rep).includes('Touch up paint'), 'the item after a long note still prints');
+  checkInside(rep, 612, 792);
+  checkInside(RL.layoutReport(measure, input({ items, paper: 'a4', job: { ...job, notes: words('note', 900) } })), 595.28, 841.89);
+});
+
 test('report sign-off: the client signature as vector paths with the name and date, only when signed and chosen', () => {
   const signoff = { strokes: SAMPLE, name: 'Dana Miller', at: T0 + 4 * DAY };
   const rep = RL.layoutReport(measure, input({ signoff }));

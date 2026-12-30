@@ -247,10 +247,18 @@ export function layoutReport(m: Measure, input: ReportInput): Report {
   }
   if (input.job.notes.trim()) {
     y += 6;
-    text(M, y + 10, 'Notes', 'regular', 9.5, SOFT);
-    const lines = wrap(m, input.job.notes.trim(), 'regular', 10, leftW - 92).slice(0, 6);
-    lines.forEach((l, i) => text(M + 92, y + 10 + i * 13, l, 'regular', 10));
-    y += 13 * lines.length + 3;
+    // Every line of the job's notes prints. Notes too long for the first page run on to the next.
+    const lines = wrap(m, input.job.notes.trim(), 'regular', 10, leftW - 92);
+    lines.forEach((l, i) => {
+      if (y + 13 > BOTTOM) {
+        continued();
+        logoBottom = 0;
+      }
+      if (i === 0) text(M, y + 10, 'Notes', 'regular', 9.5, SOFT);
+      text(M + 92, y + 10, l, 'regular', 10);
+      y += 13;
+    });
+    y += 3;
   }
   y = Math.max(y, logoBottom) + 14;
   hline(M, M + CW, y, INK, 1.5);
@@ -327,9 +335,15 @@ export function layoutReport(m: Measure, input: ReportInput): Report {
     const counts = new Map<string, number>();
     for (const p of input.photos) if (p.itemId) counts.set(p.itemId, (counts.get(p.itemId) ?? 0) + 1);
     const RIGHT = 96;
+    /** The lines of a note kept on one page with its item's title. */
+    const NOTE_KEEP = 4;
     for (const it of items) {
       const title = wrap(m, it.title, 'bold', 10.5, CW - 22 - RIGHT).slice(0, 3);
-      const note = it.note.trim() ? wrap(m, it.note.trim(), 'regular', 9, CW - 22 - RIGHT).slice(0, 4) : [];
+      // Every line of an item's note prints. The box, the title, the status and the first lines stay together;
+      // a longer note runs on line by line, onto the next page when it has to.
+      const all = it.note.trim() ? wrap(m, it.note.trim(), 'regular', 9, CW - 22 - RIGHT) : [];
+      const note = all.slice(0, NOTE_KEEP);
+      const rest = all.slice(NOTE_KEEP);
       const h = Math.max(30, 8 + title.length * 13 + note.length * 11.5 + 8);
       ensure(h);
       const done = it.status === 'done';
@@ -348,6 +362,15 @@ export function layoutReport(m: Measure, input: ReportInput): Report {
         text(M + CW - m.width(s, 'regular', 8.5), y + 28, s, 'regular', 8.5, FAINT);
       }
       y += h;
+      if (rest.length) {
+        y -= 8;
+        for (const l of rest) {
+          ensure(11.5 + 8);
+          text(M + 22, y + 8, l, 'regular', 9, SOFT);
+          y += 11.5;
+        }
+        y += 8;
+      }
       hline(M, M + CW, y);
     }
     y += 10;
